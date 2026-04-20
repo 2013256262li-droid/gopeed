@@ -1141,8 +1141,12 @@ func (d *Downloader) watch(task *Task) {
 func (d *Downloader) doOnError(task *Task, err error) {
 	d.Logger.Warn().Err(err).Msgf("task download failed, task id: %s", task.ID)
 	task.updateStatus(base.DownloadStatusError)
+	task.Error = err.Error()
 	d.unpinGBlobTask(task)
 	d.triggerOnError(task, err)
+	if err := d.storage.Put(bucketTask, task.ID, task.clone()); err != nil {
+		d.Logger.Error().Stack().Err(err).Msgf("save task error info failed, task id: %s", task.ID)
+	}
 	if task.Status == base.DownloadStatusError {
 		d.emit(EventKeyError, task, err)
 		d.emit(EventKeyFinally, task, err)
@@ -1294,6 +1298,7 @@ func (d *Downloader) doStart(task *Task) (err error) {
 			return
 		}
 		needCreate = !task.IsCreated
+		task.Error = ""
 		task.updateStatus(base.DownloadStatusRunning)
 
 		return

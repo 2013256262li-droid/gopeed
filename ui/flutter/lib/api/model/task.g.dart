@@ -13,6 +13,7 @@ Task _$TaskFromJson(Map<String, dynamic> json) => Task(
       status: $enumDecode(_$StatusEnumMap, json['status']),
       uploading: json['uploading'] as bool,
       progress: Progress.fromJson(json['progress'] as Map<String, dynamic>),
+      error: json['error'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     )..protocol = $enumDecodeNullable(_$ProtocolEnumMap, json['protocol']);
@@ -34,6 +35,7 @@ Map<String, dynamic> _$TaskToJson(Task instance) {
   val['status'] = _$StatusEnumMap[instance.status]!;
   val['uploading'] = instance.uploading;
   val['progress'] = instance.progress.toJson();
+  writeNotNull('error', instance.error);
   val['createdAt'] = instance.createdAt.toIso8601String();
   val['updatedAt'] = instance.updatedAt.toIso8601String();
   return val;

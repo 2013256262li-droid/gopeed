@@ -228,5 +228,6 @@ const enUS = {
     'desktopNotification': 'Desktop Notifications',
     'notificationTaskDone': 'Task completed',
     'notificationTaskError': 'Task error',
+    'retry': 'Retry',
   },
 };

@@ -63,6 +63,10 @@ class BuildTaskListView extends GetView {
       return task.status == Status.running;
     }
 
+    bool isError() {
+      return task.status == Status.error;
+    }
+
     bool isSelect() {
       return selectedTaskIds.contains(task.id);
     }
@@ -108,6 +112,7 @@ class BuildTaskListView extends GetView {
                             .downloaderConfig.value.extra.lastDeleteTaskKeep;
                         await appController.saveConfig();
                         await deleteTasks(ids, force);
+                        await taskListController.refresh();
                         Get.back();
                       } catch (e) {
                         showErrorMessage(e);
@@ -290,6 +295,7 @@ class BuildTaskListView extends GetView {
             onPressed: () async {
               try {
                 await pauseTask(task.id);
+                await taskListController.refresh();
               } catch (e) {
                 showErrorMessage(e);
               }
@@ -297,10 +303,12 @@ class BuildTaskListView extends GetView {
           ));
         } else {
           list.add(IconButton(
-            icon: const Icon(Icons.play_arrow),
+            icon: Icon(isError() ? Icons.refresh : Icons.play_arrow),
+            tooltip: isError() ? 'retry'.tr : 'continue'.tr,
             onPressed: () async {
               try {
                 await continueTask(task.id);
+                await taskListController.refresh();
               } catch (e) {
                 showErrorMessage(e);
               }
@@ -435,13 +443,16 @@ class BuildTaskListView extends GetView {
       ),
       const MenuDivider(),
       MenuItem(
-        icon: const Icon(Icons.play_arrow),
-        label: Text('continue'.tr),
+        icon: Icon(isError() ? Icons.refresh : Icons.play_arrow),
+        label: Text(isError() ? 'retry'.tr : 'continue'.tr),
         enabled: !isDone() && !isRunning(),
         onSelected: (_) async {
           try {
             await continueAllTasks(filterSelectedTaskIds(
                 {...taskListController.selectedTaskIds, task.id}));
+            await taskListController.refresh();
+          } catch (e) {
+            showErrorMessage(e);
           } finally {
             taskListController.selectedTaskIds([]);
           }
@@ -455,6 +466,9 @@ class BuildTaskListView extends GetView {
           try {
             await pauseAllTasks(filterSelectedTaskIds(
                 {...taskListController.selectedTaskIds, task.id}));
+            await taskListController.refresh();
+          } catch (e) {
+            showErrorMessage(e);
           } finally {
             taskListController.selectedTaskIds([]);
           }
@@ -467,6 +481,8 @@ class BuildTaskListView extends GetView {
           try {
             await showDeleteDialog(filterSelectedTaskIds(
                 {...taskListController.selectedTaskIds, task.id}));
+          } catch (e) {
+            showErrorMessage(e);
           } finally {
             taskListController.selectedTaskIds([]);
           }
@@ -670,6 +686,42 @@ class BuildTaskListView extends GetView {
                               valueColor: AlwaysStoppedAnimation<Color>(
                                   Get.theme.colorScheme.secondary),
                             ),
+                        ],
+                      );
+                    }),
+                  // Error status row
+                  if (isError() && task.error != null && task.error!.isNotEmpty)
+                    Builder(builder: (context) {
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline,
+                                      size: 16,
+                                      color: Colors.red,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Tooltip(
+                                        message: task.error!,
+                                        child: Text(
+                                          '${'error'.tr}: ${task.error!}',
+                                          style: Get.textTheme.bodySmall
+                                              ?.copyWith(color: Colors.red),
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 2,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ).padding(left: 18, right: 8),
+                              ),
+                            ],
+                          ).padding(top: 4, bottom: 8),
                         ],
                       );
                     }),

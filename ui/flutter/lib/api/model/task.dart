@@ -31,6 +31,7 @@ class Task {
   Status status;
   bool uploading;
   Progress progress;
+  String? error;
   DateTime createdAt;
   DateTime updatedAt;
 
@@ -41,6 +42,7 @@ class Task {
     required this.status,
     required this.uploading,
     required this.progress,
+    this.error,
     required this.createdAt,
     required this.updatedAt,
   });
