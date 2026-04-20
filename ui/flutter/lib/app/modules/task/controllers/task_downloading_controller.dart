@@ -18,4 +18,7 @@ class TaskDownloadingController extends TaskListController {
             return b.updatedAt.compareTo(a.updatedAt);
           }
         });
+
+  @override
+  bool get isDownloadingList => true;
 }

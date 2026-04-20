@@ -5,4 +5,7 @@ import '../../../../api/model/task.dart';
 class TaskDownloadedController extends TaskListController {
   TaskDownloadedController()
       : super([Status.done], (a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+  @override
+  bool get isDownloadingList => false;
 }

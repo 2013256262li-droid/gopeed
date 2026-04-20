@@ -13,6 +13,8 @@ const String _webToken = 'webToken';
 const String _runAsMenubarApp = 'runAsMenubarApp';
 const String _analyticsEnabled = 'analyticsEnabled';
 const String _analyticsClientId = 'analyticsClientId';
+const String _selectedDownloadingTaskIds = 'selectedDownloadingTaskIds';
+const String _selectedDownloadedTaskIds = 'selectedDownloadedTaskIds';
 
 class Database {
   static final Database _instance = Database._internal();
@@ -135,5 +137,29 @@ class Database {
 
   String? getAnalyticsClientId() {
     return box.get(_analyticsClientId) as String?;
+  }
+
+  void saveSelectedDownloadingTaskIds(List<String> ids) {
+    save<List<String>>(_selectedDownloadingTaskIds, ids);
+  }
+
+  List<String>? getSelectedDownloadingTaskIds() {
+    return get<List<String>>(_selectedDownloadingTaskIds, (json) {
+      return (json as List<dynamic>).map((e) => e.toString()).toList();
+    });
+  }
+
+  void saveSelectedDownloadedTaskIds(List<String> ids) {
+    save<List<String>>(_selectedDownloadedTaskIds, ids);
+  }
+
+  List<String>? getSelectedDownloadedTaskIds() {
+    return get<List<String>>(_selectedDownloadedTaskIds, (json) {
+      return (json as List<dynamic>).map((e) => e.toString()).toList();
+    });
+  }
+
+  void clearSelectedTaskIds(bool isDownloading) {
+    clear(isDownloading ? _selectedDownloadingTaskIds : _selectedDownloadedTaskIds);
   }
 }
