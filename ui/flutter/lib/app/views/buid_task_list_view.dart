@@ -112,6 +112,11 @@ class BuildTaskListView extends GetView {
                             .downloaderConfig.value.extra.lastDeleteTaskKeep;
                         await appController.saveConfig();
                         await deleteTasks(ids, force);
+                        // 获取控制器并刷新列表（因为 showDeleteDialog 定义在 taskListController 之前）
+                        final taskController = Get.find<TaskController>();
+                        final taskListController = taskController.tabIndex.value == 0
+                            ? Get.find<TaskDownloadingController>()
+                            : Get.find<TaskDownloadedController>();
                         await taskListController.refresh();
                         Get.back();
                       } catch (e) {
@@ -266,6 +271,12 @@ class BuildTaskListView extends GetView {
 
                       await patchTask(task.id, patchData);
                       await continueTask(task.id);
+                      // 获取控制器并刷新列表（因为 showUpdateUrlDialog 定义在 taskListController 之前）
+                      final taskController = Get.find<TaskController>();
+                      final taskListController = taskController.tabIndex.value == 0
+                          ? Get.find<TaskDownloadingController>()
+                          : Get.find<TaskDownloadedController>();
+                      await taskListController.refresh();
                       Get.back();
                     } catch (e) {
                       showErrorMessage(e);
